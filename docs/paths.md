@@ -163,10 +163,9 @@ export DXCONV_CACHE_DIR=/data/dxconv_cache
 | 무엇 | 위치 |
 |---|---|
 | 변환 결과 (`convert`) | `<--out>/convert/<모델 이름>_<날짜_시각>/<모델 이름>.dxnn` |
-| 설정 비교 실험 (`sweep`) | `<--out>/sweep/<모델 이름>/` (`summary.md`, `sweep.db`, `combos/`) |
 | 자동 분할 목록 | `<--out>/datasets/<모델 이름>_<지문>/` (같은 폴더·같은 설정이면 재사용) |
 | 기본 캘리브레이션 사진 | `~/.cache/dxconv/calib/coco128/` |
-| `sweep --save-preset` 프리셋 | `configs/presets/<모델 이름>.yaml` (git 제외, 이후 `convert --model <이름>`에 자동 적용) |
+| 모델 프리셋 (선택, 직접 작성) | `configs/presets/<모델 이름>.yaml` (git 제외, 있으면 `convert --model <이름>`에 자동 적용) |
 
 `<모델 이름>`은 `--model`로 정하고, 생략하면 pt 파일 이름 (`fire.pt` → `fire`)
 

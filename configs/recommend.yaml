@@ -28,7 +28,7 @@ formats:
     - '자기 데이터 캘리브(2개 모델, 이미지만 바꿔 3~4회 반복 평균): minmax·50 이 ema·100 보다 0.4~0.5%p 좋음 (Falldown −0.25 vs −0.72, Fire −1.37 vs −1.77) → settings'
     - '일반 사진(coco128) 캘리브: ema·100 은 자기 데이터와 같음 (Falldown −0.72 vs −0.72, Fire −1.76 vs −1.77), minmax·50 은 0.2~0.6%p 손해 → settings_no_data'
     - '튀는 이미지 20% 섞은 캘리브: 최종 평가 차이 0.05~0.16%p (영향 작음)'
-    - '설정 비교(sweep: ema/minmax × 사진 묶음 3개) vs 추천값 1회 변환: Fire·Falldown + COCO YOLO26 n/s/m/l 6개 모델에서 차이 0~0.5%p, 추천값이 같거나 좋음 (YOLO26 n −0.62/−1.11, s −1.21/−1.54, m −0.53/−0.70, l −0.87/−0.89, 추천/sweep, 평가 600장)'
+    - '설정 비교(sweep: ema/minmax × 사진 묶음 3개) vs 추천값 1회 변환: Fire·Falldown + COCO YOLO26 n/s/m/l 6개 중 5개에서 추천값이 같거나 좋음, 평균 차이 0.12%p (Fire만 sweep +0.32) (YOLO26 n −0.62/−1.11, s −1.21/−1.54, m −0.53/−0.70, l −0.87/−0.89, 추천/sweep, 평가 600장)'
     - '2026-11-25 YOLO26s 탐지 모델(2클래스), DX-M1: sweep 선택 ema/100, opt1, agg off / 평가 600장 PT 대비 mAP50-95 -1.01%p, 203.4 FPS'
   8:
     settings:

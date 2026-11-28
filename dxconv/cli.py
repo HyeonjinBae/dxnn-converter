@@ -495,8 +495,9 @@ def cmd_baseline(
     _guard(_go)
 
 
-sweep_app = typer.Typer(help="설정 조합 비교 실험 (추천값 재검증용, 기본 사용에는 불필요)")
-app.add_typer(sweep_app, name="sweep")
+# 설정 조합 비교 실험: 추천값을 정할 때 쓴 개발용 기능. 기본 사용에서 제외 (도움말에 표시하지 않음)
+sweep_app = typer.Typer(help="설정 조합 비교 실험 (개발용, 추천값 재검증)")
+app.add_typer(sweep_app, name="sweep", hidden=True)
 
 
 @sweep_app.callback(invoke_without_command=True)
@@ -619,7 +620,7 @@ def cmd_recommend_show() -> None:
     _guard(_go)
 
 
-@recommend_app.command("update")
+@recommend_app.command("update", hidden=True)
 def cmd_recommend_update(
     roots: list[Path] = typer.Argument(..., help="sweep 결과 폴더 (예: runs/sweep/my_model)"),
 ) -> None:
@@ -674,7 +675,7 @@ def cmd_dataset_split(
         out.print(t)
         for w in info["warnings"]:
             console.print(f"[yellow]경고:[/] {escape(w)}", highlight=False)
-        out.print(f"다음: dxconv sweep --pt <pt> --model {name} --dataset {path}")
+        out.print(f"다음: dxconv convert --pt <pt> --dataset {path}")
 
     _guard(_go)
 

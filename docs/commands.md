@@ -5,12 +5,11 @@
 | 명령 | 하는 일 | 주로 쓰는 때 |
 |---|---|---|
 | `convert` | pt → ONNX → dxnn 한 번에 | **평소 변환** |
-| `sweep` | 설정 조합을 여러 번 변환·평가해 비교 (실험용) | 추천값 재검증 (기본 사용에는 불필요) |
 | `env` | DX-COM / DX-RT 설치 상태 확인 | 설치 직후, 문제 생겼을 때 |
 | `remote setup` / `remote check` | NPU 장비 연결 준비 / 점검 | 장비를 처음 연결할 때 |
 | `dataset split` / `dataset check` | 데이터 분할 미리 보기 / 데이터셋 점검 | 변환 전에 데이터 확인 |
 | `baseline` | PC에서 PT / FP32 ONNX 정확도 측정 | NPU 결과와 비교할 기준값이 필요할 때 |
-| `recommend show` / `recommend update` | 추천값 확인 / `sweep` 결과로 추천값 갱신 | 추천값 관리 |
+| `recommend show` | 현재 추천값과 근거 확인 | 어떤 설정으로 변환되는지 볼 때 |
 | `export` / `compile` | 변환을 단계별로 따로 실행 | 디버깅, ONNX가 이미 있을 때 |
 
 공통 옵션
@@ -19,7 +18,7 @@
 |---|---|
 | `--debug` | 오류 시 스택트레이스 출력 (`dxconv --debug convert ...`처럼 명령 앞에) |
 | `--out <폴더>` | 결과를 저장할 폴더 (기본 `runs`) |
-| `--model <이름>` | 결과 폴더·프리셋 이름. 생략하면 pt 파일 이름 |
+| `--model <이름>` | 결과 폴더 이름. 생략하면 pt 파일 이름 |
 | `--config <yaml>` | 설정 파일로 여러 값을 한 번에 지정 |
 | `--set 키=값` | 설정 하나 바꾸기 (여러 번 사용 가능). 예: `--set compile.calibration_num=200` |
 
@@ -116,41 +115,7 @@ dxconv convert --pt fire.pt --images ./data/images --labels ./data/labels --remo
 
 ---
 
-## 2. `sweep` (설정 비교 실험, 실험용)
-
-기본 사용에는 필요 없음. 6개 모델(ALVIS Fire·Falldown, COCO YOLO26 n/s/m/l)에서 추천값 1회 변환과 차이 0~0.5%p로 추천값이 같거나 좋았음. 새 DX-COM 버전이나 새 종류의 모델에서 추천값을 재검증할 때 사용
-
-```bash
-dxconv sweep --pt <pt 파일> --images <폴더> --labels <폴더> --remote <장비 이름> [옵션]
-```
-
-- 라벨 필수 (조합을 정확도로 비교), 모델당 약 11~30분 (모델 크기에 따라)
-- 기본 비교 (`configs/sweep/default_space.yaml`) : ema / minmax × 사진 묶음 3개 (각 100장) = 6회 변환 → 방식별 Tuning mAP50-95 평균이 높은 방식 → 그 방식 중 Tuning 최대 묶음
-- 전체 비교 (`--space configs/sweep/full_space.yaml`) : A opset × simplify → B 양자화 방식 × 장수 → C opt_level × aggressive
-- 고른 조합은 Evaluation 분할로 다시 측정해 `summary.md`에 PT와 함께 기록
-
-| 옵션 | 뜻 |
-|---|---|
-| `--save-preset` | 고른 값을 `configs/presets/<model>.yaml`로 저장 → 이후 `convert`에 자동 적용 |
-| `--objective "<식>"` | 전체 비교 C 단계 선택 기준. 예: `"PT 대비 mAP 하락 <= 1%p 중 FPS 최대"`, `"FPS >= 20*15 중 mAP 최대"` |
-| `--strict-objective` | 조건을 만족하는 조합이 없으면 멈춤 (기본: 하락이 가장 작은 조합으로 대체 선택) |
-| `--space <yaml>` | 비교할 조합 파일 (기본 `configs/sweep/default_space.yaml`) |
-| `--stage A\|B\|C` | 한 단계만 실행 (전체 비교일 때) |
-| `--compile-only` | 장비 없이 컴파일만. 평가는 `sweep import-eval`로 입력 |
-| `--retry-failed` | 실패했던 조합 다시 컴파일 |
-
-```bash
-dxconv sweep --pt fire.pt --images ./data/images --labels ./data/labels --remote npu1
-dxconv sweep status --model fire
-```
-
-- `sweep status` : 진행 상황, 결과 표 다시 보기
-- 중간에 멈춰도 같은 명령을 다시 실행하면 이어서 진행 (같은 설정은 다시 컴파일하지 않음)
-- 결과 : `<out>/sweep/<model>/summary.md`, `sweep.db`
-
----
-
-## 3. `env`
+## 2. `env`
 
 ```bash
 dxconv env            # 표로 출력
@@ -161,7 +126,7 @@ DX-COM 버전과 출처(pip 설치 / PATH), DX-RT 버전, 선택될 DX-COM 버�
 
 ---
 
-## 4. `remote`
+## 3. `remote`
 
 ```bash
 cp configs/remote.example.yaml configs/remote.yaml
@@ -178,7 +143,7 @@ dxconv remote check --host npu1
 
 ---
 
-## 5. `dataset`
+## 4. `dataset`
 
 ```bash
 dxconv dataset split --images ./data/images --labels ./data/labels    # 분할 미리 보기
@@ -189,7 +154,7 @@ dxconv dataset check <데이터셋 이름 또는 yaml>                          
 
 ---
 
-## 6. `baseline`
+## 5. `baseline`
 
 ```bash
 dxconv baseline --pt fire.pt --images ./data/images --labels ./data/labels
@@ -200,16 +165,15 @@ NPU 없이 PC에서 PT와 FP32 ONNX 정확도 측정. 결과: `<out>/baseline/<m
 
 ---
 
-## 7. `recommend`
+## 6. `recommend`
 
 ```bash
 dxconv recommend show                                              # 포맷별 추천값과 근거
-dxconv recommend update runs/sweep/model1 runs/sweep/model2         # sweep 결과로 갱신 (키별 최다 선택값)
 ```
 
 ---
 
-## 8. `export` / `compile` (단계별 실행)
+## 7. `export` / `compile` (단계별 실행)
 
 ```bash
 dxconv export --pt fire.pt                                           # pt → ONNX만

@@ -2,7 +2,7 @@
 
 ## 1. 개요
 
-명령어와 옵션 전체: [`commands.md`](commands.md) / 경로·설정 값: [`paths.md`](paths.md) / Windows: [`windows_wsl2.md`](windows_wsl2.md)
+Windows 설치·실행 단계별 안내: [`windows_wsl2.md`](windows_wsl2.md) / 명령어와 옵션 전체: [`commands.md`](commands.md) / 경로·설정 값: [`paths.md`](paths.md)
 
 Ultralytics YOLO 학습 결과(`.pt`) → DEEPX NPU 모델(`.dxnn`) 변환
 
@@ -22,7 +22,7 @@ model.pt ──(export)──▶ model.onnx ──(compile, DX-COM)──▶ mod
 
 | 항목 | 설명 |
 |---|---|
-| PC | Linux x86-64 또는 Windows 10/11 + WSL2 Ubuntu (DX-COM이 Linux x86-64 전용) |
+| PC | Windows 10 22H2 이상 / 11 + WSL2 Ubuntu 24.04 (또는 Linux x86-64). DX-COM이 Linux x86-64 전용, macOS 미지원 |
 | Python | 3.10 이상 |
 | DX-COM | DEEPX 컴파일러 2.5.0. 설치 스크립트가 `pip install dx-com`으로 설치 |
 | `.pt` 파일 | 변환할 모델 |
@@ -49,11 +49,29 @@ python -c "from ultralytics import YOLO; print(YOLO('model.pt').names)"   # 모�
 
 ## 3. 설치
 
-### 3.1 Linux (x86-64)
+### 3.1 Windows (WSL2 Ubuntu)
+
+DX-COM은 Linux 전용이라 Windows에서는 WSL2(Windows 내장 Linux)로 실행. 듀얼부팅 불필요. 단계별 화면 설명·파일 경로·문제 해결: [`windows_wsl2.md`](windows_wsl2.md)
+
+1. PowerShell(관리자)에서 실행 후 재부팅
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+2. 재부팅 후 `wsl -l -v`에 Ubuntu가 없으면 같은 명령을 한 번 더 (첫 실행은 WSL 기능만 켜고 끝날 수 있음)
+3. 시작 메뉴 → **Ubuntu** 실행 → Ubuntu 사용자 이름·비밀번호 설정
+4. Ubuntu 창에서 `cd ~` 후 3.2와 같은 절차 (처음 열린 위치가 `/mnt/c/WINDOWS/system32`일 수 있음)
+
+- Windows 파일 경로 규칙(`C:\` → `/mnt/c/`): [`paths.md`](paths.md) 1절
+- 이미지는 Ubuntu 홈(`~/`)으로 복사해서 사용 (`/mnt/c/...`에서 바로 읽으면 느림)
+
+### 3.2 dxconv + DX-COM 설치 (Ubuntu 공통)
 
 ```bash
+cd ~
 sudo apt update
-sudo apt install -y python3-venv git libgl1 libglib2.0-0t64
+sudo apt install -y python3-venv git libgl1 libglib2.0-0t64 unzip
 git clone https://github.com/HyeonjinBae/dxnn-converter.git ~/dxconv
 cd ~/dxconv
 ./scripts/install_host.sh
@@ -65,25 +83,9 @@ dxconv env
 - `dxconv env`에 DX-COM 2.5.0 (출처 pip)이 보이면 성공
 - Ubuntu 22.04는 `libglib2.0-0t64` 대신 `libglib2.0-0`
 - 기본 python3가 3.10 미만이면 `PYTHON=python3.12 ./scripts/install_host.sh`
+- "DX-RT 없음 / NPU 없음"은 정상 (변환 PC에는 NPU 불필요)
+- 새 터미널을 열 때마다 `cd ~/dxconv && source .venv/bin/activate`
 - v8 포맷용 DX-COM 2.4.1이 필요하면 별도 폴더에 `DXCOM_VERSION=2.4.1 ./scripts/install_host.sh` (가상환경 하나에 한 버전)
-
-### 3.2 Windows (WSL2 Ubuntu)
-
-DX-COM은 Linux 전용이라 Windows에서는 WSL2(Windows 내장 Linux)로 실행. 듀얼부팅 불필요. 자세한 절차·파일 경로·문제 해결: [`windows_wsl2.md`](windows_wsl2.md)
-
-PowerShell(관리자)에서 실행 후 재부팅
-
-```powershell
-wsl --install -d Ubuntu-24.04
-```
-
-이후 시작 메뉴의 **Ubuntu**에서 3.1 Linux와 같은 절차. 경로 규칙(`/mnt/c/...`)은 [`paths.md`](paths.md) 1절
-
-- 첫 `wsl --install`은 WSL 기능만 켜고 끝날 수 있음 → 재부팅 후 같은 명령을 한 번 더 실행하면 Ubuntu 설치
-- 작업은 Ubuntu 홈(`cd ~`)에서. 처음 열린 위치가 `/mnt/c/WINDOWS/system32`일 수 있음
-- `dxconv env`의 DX-COM 출처가 `pip`으로 표시되면 정상 (이 PC에서 직접 실행)
-
-`dxconv env`에서 "DX-RT 없음 / NPU 없음"은 정상 (변환 PC에는 NPU 불필요)
 
 ### 3.3 NPU 장비 연결 (검증 시)
 
@@ -141,7 +143,7 @@ NPU FPS 203.5  (라벨이 없어 mAP 미측정: --images + --labels 로 측정)
 ```
 
 - 인터넷이 없으면 `--images` 또는 `--calib-dir`로 사진 폴더 지정
-- 배포 현장 사진이 있으면 쓰는 쪽이 정확도가 높음 (실측 0.4~0.9%p 차이, 9절 실측 참고)
+- 배포 현장 사진이 있으면 쓰는 쪽이 정확도가 높음 (실측 0.4~0.9%p 차이, 8절 실측 참고)
 
 ### 4.2 이미지/라벨이 있을 때
 
@@ -187,9 +189,9 @@ dxconv recommend show                               # 현재 추천값과 근거
 
 | 분할 | 용도 | 기본 비율 | 1000장 기준 |
 |---|---|---|---|
-| 캘리브레이션 | 양자화 범위 계산 | 20% (최대 200), 후보 25/50/100% | 50/100/200 |
-| 튜닝 | 설정 비교 실험(`sweep`)용 | 20% (최대 500) | 200 |
-| 평가 | 최종 보고 (선택에 미사용) | 나머지 | 600 |
+| 캘리브레이션 | 양자화 범위 계산 (이 중 50장 사용) | 20% (최대 200) | 200 |
+| 튜닝 | 변환에는 사용 안 함 (추천값 재검증용으로 분리) | 20% (최대 500) | 200 |
+| 평가 | PT 대비 정확도 측정 | 나머지 | 600 |
 
 ```bash
 dxconv dataset split --images ./data/images --labels ./data/labels    # 분할 미리 보기
@@ -201,15 +203,7 @@ dxconv dataset split --images ./data/images --labels ./data/labels    # 분할 �
 
 ---
 
-## 6. 설정 비교 실험 (`sweep`, 실험용)
-
-모델마다 양자화 설정(ema / minmax × 사진 묶음 3개)을 여러 번 변환·평가해 고르는 기능. **기본 사용에는 필요 없음**
-
-- 시험 결과: ALVIS Fire·Falldown, COCO YOLO26 n/s/m/l 6개 모델에서 추천값 1회 변환과 차이 0~0.5%p, 추천값이 같거나 좋음 (9절 실측 참고)
-- 남겨 둔 용도: 새 DX-COM 버전이나 새 종류의 모델에서 추천값이 여전히 맞는지 재검증
-- 사용법과 옵션: [`commands.md`](commands.md) 2절
-
-## 7. PT / ONNX 정확도 재기 (`baseline`)
+## 6. PT / ONNX 정확도 재기 (`baseline`)
 
 NPU 없이 PC에서 원본 PT와 FP32 ONNX의 mAP 계산
 
@@ -221,7 +215,7 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 
 ---
 
-## 8. 결과 확인
+## 7. 결과 확인
 
 실행마다 폴더 1개 생성: `<out>/convert/<model>_<날짜_시각>/`
 
@@ -234,20 +228,20 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 | `compile.log` | DX-COM 출력 |
 | `calib_subset/` | 실제 사용한 캘리브레이션 이미지 (letterbox 처리본) |
 
-### 8.1 확인 항목
+### 7.1 확인 항목
 
 1. 마지막 줄 **"완료"** 여부. 실패 시 "오류: …" + 종료 코드 1
 2. **NPU 검증** 줄의 PT 대비 하락(Δ). 보통 mAP50-95 −0.5~−1.5%p
 3. **경고** 목록. `[dxnn 설정 불일치]`가 있으면 해당 dxnn 사용 금지
 
-### 8.2 무시해도 되는 경고
+### 7.2 무시해도 되는 경고
 
 | 경고 | 의미 |
 |---|---|
 | `No supported GPU/CUDA environment` | GPU 없이 CPU로 양자화 (GPU 없는 PC, WSL2) |
 | `After surgeon, cosine similarity … below 0.90/0.99` | 후처리(TopK) 부분 그래프 변환 경고. NPU 실측 정확도로 판단 |
 
-### 8.3 장비 배포
+### 7.3 장비 배포
 
 1. 장비 DX-RT가 dxnn 포맷을 읽을 수 있는지 확인 (2절 표)
 2. 기존 모델 파일 백업 후 새 dxnn으로 교체
@@ -255,12 +249,12 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 
 ---
 
-## 9. 알려진 제약
+## 8. 알려진 제약
 
 | 항목 | 내용 |
 |---|---|
 | DX-COM 2.4.1 CLI | config의 `calibration_method` / `calibration_num` 무시. dxconv는 2.4를 Python API로 컴파일해 우회 |
-| `calibration_method: iqr` | DX-COM 2.5.0 일반 컴파일에서 minmax와 결과 동일 → 기본 탐색에서 제외 (지정은 가능) |
+| `calibration_method: iqr` | DX-COM 2.5.0 일반 컴파일에서 minmax와 결과 동일 → 추천값 후보에서 제외 (지정은 가능) |
 | DX-COM `resize` 가운데 패딩 | 미지원 → letterbox를 PC에서 미리 처리 (`compile.preprocess.letterbox_mode: host`) |
 | `aggressive_partitioning` | dxnn·로그에 값이 남지 않음 → 명령행 플래그로만 적용 여부 확인 |
 | Q-PRO (`--use_q_pro`) | 미지원. GPU 없이 CPU로 6시간 이상, 시험한 모델에서 정확도 개선 없음 (−0.15 → −0.64%p) |
@@ -281,13 +275,13 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 | 튀는 사진 20% 섞기 | 최종 결과 차이 0.05~0.16%p |
 | 라벨 없는 검증 (PT 예측을 정답으로) | 붕괴(단색 캘리브)는 잡지만 0.5%p 수준 차이는 구분 못 함 → 미사용 |
 | 캘리브 반복 | 같은 설정이라도 뽑힌 이미지에 따라 0.2~0.8%p 흔들림 → 1회 측정 1위는 신뢰 낮음 |
-| 설정 비교 실험(`sweep`) vs 추천값 | 6개 모델(Fire, Falldown, COCO YOLO26 n/s/m/l)에서 차이 0~0.5%p, 추천값이 같거나 좋음 → 기본 흐름에서 제외 |
+| 모델별 설정 비교 vs 추천값 1회 | ema/minmax × 사진 묶음 3개를 비교해 고른 결과와 추천값 비교: 6개 모델(Fire, Falldown, COCO YOLO26 n/s/m/l) 중 5개에서 추천값이 같거나 좋음, 평균 차이 0.12%p → 추천값 1회 변환만 사용 (README 참고 표) |
 | 캘리브 결정성 | 같은 onnx·config·이미지면 결과 동일 |
 | 입력 해상도 (640 학습 모델) | 480: 전체 −1%p 이내, FPS 1.7배 / 416: −2%p, 2.2배 / 320: −7%p, 3.1배 |
 
 ---
 
-## 10. 문제 해결
+## 9. 문제 해결
 
 | 증상 | 원인 / 해결 |
 |---|---|
@@ -305,7 +299,7 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 
 ---
 
-## 11. 용어
+## 10. 용어
 
 | 용어 | 뜻 |
 |---|---|
@@ -316,5 +310,5 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 | opt_level | DX-COM 최적화 수준 (1이 기본, FPS 더 높음) |
 | aggressive partitioning | NPU에 최대한 많은 연산을 올리는 분할 옵션 |
 | letterbox | 비율 유지 리사이즈 후 남는 영역을 회색(114)으로 채우는 전처리. 학습과 같아야 함 |
-| 튜닝 / 평가 분할 | 튜닝: 조합 선택용. 평가: 최종 보고용 (선택에 미사용) |
-| 추천값 / 프리셋 | 추천값: 포맷별 공통 설정. 프리셋: 모델별 설정 (선택, `configs/presets/`) |
+| 튜닝 / 평가 분할 | 튜닝: 추천값 재검증용 (변환에는 미사용). 평가: PT 대비 정확도 측정용 |
+| 추천값 / 프리셋 | 추천값: 포맷별 공통 설정 (`configs/recommend.yaml`). 프리셋: 모델별로 직접 고정할 설정 (선택, `configs/presets/<모델>.yaml`) |
