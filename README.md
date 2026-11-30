@@ -1,4 +1,4 @@
-# cpu_dmc_config — 수동 적재 버전
+# cpu_dmc_config — No PID Input Version
 
 ROCK 5B+ (RK3588) 실험용 커널 모듈입니다. **ALVIS를 실행하기 전에 직접 `insmod`** 해 두면, 모듈이 이름이 `alvis`인 프로그램이 실행되는 순간 찾아서 적용합니다. PID는 입력하지 않습니다.
 
