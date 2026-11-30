@@ -316,3 +316,5 @@ device_agent/   NPU 장비에서 실행하는 평가 스크립트
 scripts/        설치 스크립트
 tests/          pytest
 ```
+
+- `alvis_kernel_module/` : ALVIS 실험용 커널 모듈 (CPU·DMC 주파수 고정, 이름으로 ALVIS 프로세스를 찾아 CPU 4–7 지정). dxconv와 별개, 사용법은 [`alvis_kernel_module/README.md`](alvis_kernel_module/README.md)

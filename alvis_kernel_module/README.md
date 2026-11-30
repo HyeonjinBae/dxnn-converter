@@ -41,12 +41,17 @@ ls /sys/kernel/tracing/events/sched/sched_process_exec   # 없으면 CONFIG_TRAC
 
 ## 빌드
 
+모든 명령은 `src/` 폴더에서 실행합니다.
+
 ```bash
+cd alvis_kernel_module/src
 make
 /sbin/modinfo -F vermagic cpu_dmc_config.ko   # 실행 중인 커널 버전과 같은지
 ```
 
 ## 사용법
+
+`src/` 폴더에서 실행합니다 (`cd alvis_kernel_module/src`). 아래 `bash src/run.sh ...`는 ALVIS를 실행하는 명령의 예시로, 평소 ALVIS를 실행하는 명령으로 바꿔 씁니다.
 
 ```bash
 bash config_by_name.sh on        # ① 적재 + 클럭 확인 (alvis가 이미 실행 중이면 거부)
