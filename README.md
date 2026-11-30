@@ -11,6 +11,11 @@ Ultralytics YOLO 모델(`.pt`)을 DEEPX NPU용 모델(`.dxnn`)로 변환하는 �
 model.pt ──▶ model.onnx ──(DX-COM)──▶ model.dxnn ──(SSH)──▶ NPU 장비에서 mAP·FPS 확인
 ```
 
+| 폴더 | 내용 |
+|---|---|
+| (저장소 전체) | dxconv : pt → dxnn 변환 도구 (이 문서) |
+| [`alvis_kernel_module/`](alvis_kernel_module/) | ALVIS 실험용 커널 모듈 : CPU·DMC 최소 주파수 고정 + 프로세스 이름(alvis)으로 ALVIS를 자동 감지해 CPU 4–7 지정 (PID 입력 불필요). dxconv와 별개, 설명은 폴더 안 [`README.md`](alvis_kernel_module/README.md) |
+
 ## 요구 사항
 
 | 항목 | 내용 |
@@ -316,5 +321,3 @@ device_agent/   NPU 장비에서 실행하는 평가 스크립트
 scripts/        설치 스크립트
 tests/          pytest
 ```
-
-- `alvis_kernel_module/` : ALVIS 실험용 커널 모듈 (CPU·DMC 주파수 고정, 이름으로 ALVIS 프로세스를 찾아 CPU 4–7 지정). dxconv와 별개, 사용법은 [`alvis_kernel_module/README.md`](alvis_kernel_module/README.md)
