@@ -2,7 +2,7 @@
 //ROCK 5B+ / Rockchip Linux 6.1 experiment module. (수동 적재 버전)
 
 /*
- * ALVIS를 실행하기 "전에" 직접 적재한다. PID 입력은 없다.
+ * ALVIS를 실행하기 전에 직접 적재한다. PID 입력 x
  *      sudo insmod cpu_dmc_config.ko                  # 이름이 alvis인 프로그램을 기다림
  *      sudo insmod cpu_dmc_config.ko target_name=foo  # 다른 이름
  *      (ALVIS 실행)
