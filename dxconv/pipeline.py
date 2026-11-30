@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from rich.console import Console
+from rich.markup import escape
 
 from dxconv import DxconvError
 from dxconv.compile.adapters import get_adapter
@@ -30,7 +31,7 @@ from dxconv.compile.config_builder import (
     write_config,
 )
 from dxconv.compile.onnx_check import OnnxInfo, check_onnx
-from dxconv.config import RunCfg, save_resolved
+from dxconv.config import RunCfg, applied_presets, save_resolved
 from dxconv.dataset import Dataset
 from dxconv.env.compat import check_compat, load_compat, same_version
 from dxconv.env.detect import EnvInfo, detect_env
@@ -296,6 +297,14 @@ def execute(
     result = RunResult(run_dir=run_dir, report=report)
     save_resolved(cfg, run_dir / "resolved.yaml")
     report.set("params", cfg.model_dump(mode="json"))
+    presets = applied_presets(config_dir, cfg.model, cfg.compile.dxcom_version)
+    if presets:
+        # 프리셋은 추천값보다 우선한다: 모르고 적용되지 않도록 화면과 report.json 에 남긴다
+        report.set("presets", [str(p) for p in presets])
+        msg = (f"모델 프리셋 적용: {', '.join(str(p) for p in presets)} (추천값보다 우선. "
+               "원하지 않으면 파일을 지우거나 --model 로 다른 이름 지정)")
+        report.warn(msg)
+        console.print(f"[yellow]{escape(msg)}[/]", highlight=False)
 
     try:
         with report.stage("env"):

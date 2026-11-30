@@ -268,7 +268,7 @@ def resolve_dataset_input(
             info = split_summary(path)
             sz = info["sizes"]
             console.print(f"[cyan]자동 분할:[/] {path.parent}  (이미지 {info['used_images']}장 → "
-                          f"캘리브레이션 {sz['calibration_candidates']} / 튜닝 {sz['tuning']} / "
+                          f"캘리브레이션 {sz['calibration_pool']} / 튜닝 {sz['tuning']} / "
                           f"평가 {sz['evaluation']})", highlight=False)
             for w in info["warnings"]:
                 console.print(f"[yellow]분할 경고:[/] {w}", highlight=False)

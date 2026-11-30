@@ -191,13 +191,25 @@ def _target_version(fmt: int | None, target_dxrt: str | None, remote: str | None
     return ver
 
 
+def _write_verify(path: Path, v: dict[str, Any], sec: float) -> None:
+    """report.json 에 NPU 검증 결과를 넣고, 검증 시간을 total_sec 에 더한다."""
+    import json
+
+    rep = json.loads(path.read_text(encoding="utf-8"))
+    rep["npu_verify"] = v
+    rep.setdefault("timings_sec", {})["npu_verify"] = round(sec, 3)
+    rep["total_sec"] = round(float(rep.get("total_sec") or 0) + sec, 3)
+    path.write_text(json.dumps(rep, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+
+
 def _verify(host: str, ds: Any, result: Any, cfg: Any, pt: Path | None) -> None:
     """convert/compile --remote: 만든 dxnn 을 장비에서 평가해 report.json 의 npu_verify 에 기록."""
-    import json
+    import time
 
     from dxconv.evaluate.remote_eval import verify_dxnn
     from dxconv.remote.setup import client_for
 
+    t0 = time.perf_counter()
     console.print("[bold]▶ NPU 검증[/]")
     client = client_for(host, find_config_dir())
     client.setup()
@@ -212,15 +224,11 @@ def _verify(host: str, ds: Any, result: Any, cfg: Any, pt: Path | None) -> None:
         bench = client.bench_fps(client.upload_dxnn(result.dxnn, sha), f"{sha[:16]}_fps.json")
         v = {"fps": fps_value(bench), "bench": bench,
              "note": "라벨 없음: 정확도(mAP) 미측정. --images + --labels 를 주면 PT 대비 하락까지 측정"}
-        rep = json.loads(path.read_text(encoding="utf-8"))
-        rep["npu_verify"] = v
-        path.write_text(json.dumps(rep, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+        _write_verify(path, v, time.perf_counter() - t0)
         out.print(f"  NPU FPS {v['fps'] or 0:.1f}  (라벨이 없어 mAP 미측정: --images + --labels 로 측정)")
         return
     v = verify_dxnn(client, ds, result.dxnn, cfg, result.run_dir / "npu_eval", pt=pt, console=console)
-    rep = json.loads(path.read_text(encoding="utf-8"))
-    rep["npu_verify"] = v
-    path.write_text(json.dumps(rep, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    _write_verify(path, v, time.perf_counter() - t0)
     n = v["npu"]
     line = f"  NPU mAP50-95 {n['map50_95'] * 100:.2f}  mAP50 {n['map50'] * 100:.2f}  FPS {n['fps'] or 0:.1f}"
     if "pt" in v:

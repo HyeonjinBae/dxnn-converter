@@ -169,3 +169,17 @@ def test_no_data_uses_settings_no_data(config_dir: Path):
     cfg = resolve_config("fall", config_dir=config_dir, no_data=True,
                          cli_overrides={"compile": {"calibration_method": "minmax"}})
     assert cfg.compile.calibration_method == "minmax"
+
+
+def test_applied_presets_lists_files(config_dir: Path, tmp_path: Path):
+    """적용되는 프리셋 파일 목록: 모델 프리셋 + 목표 버전 전용 프리셋 (convert 가 화면·report 에 표시)."""
+    import shutil
+
+    from dxconv.config import applied_presets
+
+    config_dir = Path(shutil.copytree(config_dir, tmp_path / "configs",
+                                      ignore=shutil.ignore_patterns("*.local.yaml", "remote.yaml")))
+    assert [p.name for p in applied_presets(config_dir, "fire", "2.5.0")] == ["fire.yaml"]
+    assert applied_presets(config_dir, "no_such_model", "2.5.0") == []
+    (config_dir / "presets" / "fire@dxcom2.4.1.yaml").write_text("compile:\n  calibration_num: 77\n")
+    assert [p.name for p in applied_presets(config_dir, "fire", "2.4.1")] == ["fire.yaml", "fire@dxcom2.4.1.yaml"]

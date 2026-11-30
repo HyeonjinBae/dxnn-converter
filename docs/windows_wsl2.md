@@ -6,7 +6,7 @@ DX-COM(DEEPX 컴파일러)은 Linux x86-64 전용. Windows에서는 Windows 내�
 Windows ── WSL2 Ubuntu ── dxconv + DX-COM (pip) ── SSH ──▶ NPU 장비
 ```
 
-- 확인 : Windows 11 + WSL2 Ubuntu 24.04에서 코드 수정 없이 `configs/remote.yaml`만 작성해 설치 → 변환 → NPU 검증까지 동작 (변환 + 검증 약 2~3분)
+- 확인 : Windows 11 + WSL2 Ubuntu 24.04에서 코드 수정 없이 `configs/remote.yaml`만 작성해 설치 → 변환 → NPU 검증까지 동작
 
 ---
 

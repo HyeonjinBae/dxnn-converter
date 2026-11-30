@@ -10,7 +10,7 @@ Ultralytics YOLO 학습 결과(`.pt`) → DEEPX NPU 모델(`.dxnn`) 변환
 model.pt ──(export)──▶ model.onnx ──(compile, DX-COM)──▶ model.dxnn ──▶ NPU 장비
 ```
 
-- 변환 (`convert`): 실측 기반 추천 설정으로 1회 컴파일 + NPU 장비에서 정확도·FPS 확인. 약 2~3분. pt만으로도 동작
+- 변환 (`convert`): 실측 기반 추천 설정으로 1회 컴파일 + NPU 장비에서 정확도·FPS 확인. pt만으로도 동작
 - 버전 맞춤: 배포 장비 DX-RT 버전에 맞는 dxnn 포맷(v9 / v8)으로 생성
 - 설정 확인: 요청 설정이 dxnn에 실제로 들어갔는지 매번 확인, 실행 기록은 `report.json`에 저장
 
@@ -22,7 +22,7 @@ model.pt ──(export)──▶ model.onnx ──(compile, DX-COM)──▶ mod
 
 | 항목 | 설명 |
 |---|---|
-| PC | Windows 10 22H2 이상 / 11 + WSL2 Ubuntu 24.04 (또는 Linux x86-64). DX-COM이 Linux x86-64 전용, macOS 미지원 |
+| PC | Windows 10 22H2 이상 / 11 + WSL2 Ubuntu 24.04 (또는 Linux x86-64). DX-COM이 Linux x86-64 전용 |
 | Python | 3.10 이상 |
 | DX-COM | DEEPX 컴파일러 2.5.0. 설치 스크립트가 `pip install dx-com`으로 설치 |
 | `.pt` 파일 | 변환할 모델 |
@@ -223,7 +223,7 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 |---|---|
 | `<model>.dxnn` | **최종 결과물** (NPU에 올릴 파일) |
 | `<model>.onnx` | 중간 ONNX |
-| `report.json` | 실행 기록 전체 (성공 여부, 입력 해시, 버전, 설정, dxnn 실제 설정, NPU 검증, 경고, 소요 시간) |
+| `report.json` | 실행 기록 전체 (성공 여부, 입력 해시, 버전, 설정, 적용된 프리셋, dxnn 실제 설정, NPU 검증, 경고, 소요 시간) |
 | `resolved.yaml` | 실제 적용된 최종 설정 |
 | `compile.log` | DX-COM 출력 |
 | `calib_subset/` | 실제 사용한 캘리브레이션 이미지 (letterbox 처리본) |
@@ -231,7 +231,7 @@ dxconv baseline --pt model.pt --images ./data/images --labels ./data/labels
 ### 7.1 확인 항목
 
 1. 마지막 줄 **"완료"** 여부. 실패 시 "오류: …" + 종료 코드 1
-2. **NPU 검증** 줄의 PT 대비 하락(Δ). 보통 mAP50-95 −0.5~−1.5%p
+2. **NPU 검증** 줄의 PT 대비 하락(Δ). 보통 mAP50-95 −0.5 ~ −2%p
 3. **경고** 목록. `[dxnn 설정 불일치]`가 있으면 해당 dxnn 사용 금지
 
 ### 7.2 무시해도 되는 경고

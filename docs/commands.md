@@ -108,7 +108,7 @@ dxconv convert --pt fire.pt --images ./data/images --labels ./data/labels --remo
 |---|---|
 | `<model>.dxnn` | 최종 결과물 |
 | `<model>.onnx` | 중간 ONNX |
-| `report.json` | 입력, 버전, 설정, dxnn 실제 설정 비교, NPU 검증 결과, 경고 |
+| `report.json` | 입력, 버전, 설정, 적용된 프리셋, dxnn 실제 설정 비교, NPU 검증 결과, 경고, 소요 시간 (`total_sec`, NPU 검증 포함) |
 | `resolved.yaml` | 실제 적용된 설정 |
 | `compile.log` | DX-COM 출력 |
 | `calib_subset/` | 실제 사용한 캘리브레이션 사진 |

@@ -1,8 +1,8 @@
-# 추천 설정 (dxnn 포맷별). 실측(sweep + NPU 평가)으로 정한 값.
+# 추천 설정 (dxnn 포맷별). 설정 조합 비교 실험과 NPU 실측으로 정한 값.
 # 설정 병합 순서: defaults.yaml < recommend.yaml(목표 포맷) < presets/<model>.yaml < --config < --set < CLI 옵션
-# `dxconv convert` 는 이 값으로 한 번만 컴파일한다. `dxconv sweep` (설정 비교 실험) 은 이 값의 재검증용.
+# `dxconv convert` 는 이 값으로 한 번만 컴파일한다 (모델별 설정 비교 없이).
 # settings_no_data: 이미지 입력 없이 기본 캘리브레이션 사진(일반 사진)을 쓸 때 settings 위에 얹는 값
-# 갱신: dxconv recommend update <sweep 결과 폴더...>  /  확인: dxconv recommend show
+# 확인: dxconv recommend show
 formats:
   9:
     settings:

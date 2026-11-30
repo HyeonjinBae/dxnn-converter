@@ -5,7 +5,7 @@ Ultralytics YOLO 모델(`.pt`)을 DEEPX NPU용 모델(`.dxnn`)로 변환하는 �
 - pt를 넣으면 배포할 NPU 장비의 DX-RT 버전에 맞춰 pt → ONNX → dxnn까지 변환
 - 변환 설정은 실험으로 정한 추천값을 자동 적용 (모델별 사전 설정 불필요)
 - 이미지·라벨 폴더가 있으면 그 사진으로 양자화하고, NPU 장비에서 PT 대비 정확도 하락과 FPS까지 측정
-- 소요 시간 : 모델 1개 변환 + NPU 검증 약 2~3분 (YOLO26s, Windows WSL2 기준)
+- 소요 시간 : 모델 1개 변환 + NPU 검증 약 3분, pt만이면 약 1분 30초 (YOLO26s, Windows WSL2 기준)
 
 ```
 model.pt ──▶ model.onnx ──(DX-COM)──▶ model.dxnn ──(SSH)──▶ NPU 장비에서 mAP·FPS 확인
@@ -154,8 +154,10 @@ dxconv convert --pt ~/model.pt --target-dxrt 3.5.0
 ```
 
 - NPU 장비가 없을 때 : 배포할 장비의 DX-RT 버전만 지정해 포맷을 맞춤 (검증 생략)
+- DX-RT 3.5.0 미만 장비 (예 : `--target-dxrt 3.2.0`) : dxnn v8 → DX-COM 2.4.1 필요 (제약 사항 참고)
 - 결과 폴더를 바꾸려면 `--out <폴더>` (기본 : 명령을 실행한 폴더의 `runs/`)
 - 명령어와 옵션 전체 : [`docs/commands.md`](docs/commands.md)
+- 모델 프리셋 : `configs/presets/<모델 이름>.yaml`이 있으면 추천값보다 우선 적용 (모델 이름 = pt 파일 이름 또는 `--model`). 적용되면 화면과 `report.json`에 표시, 원하지 않으면 파일 삭제
 
 ### 3. 결과 dxnn을 Windows로 꺼내기
 
@@ -201,7 +203,7 @@ cp ~/dxconv/runs/convert/<폴더>/<모델 이름>.dxnn /mnt/c/Users/<사용자>/
 runs/convert/<모델 이름>_<날짜_시각>/
 ├── <모델 이름>.dxnn    최종 결과물 (NPU에 올릴 파일)
 ├── <모델 이름>.onnx
-├── report.json         입력, 버전, 설정, NPU 검증 결과, 경고, 소요 시간
+├── report.json         입력, 버전, 설정, 적용된 프리셋, NPU 검증 결과, 경고, 소요 시간
 ├── resolved.yaml       실제로 적용된 설정
 └── compile.log         DX-COM 출력
 ```

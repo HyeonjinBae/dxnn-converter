@@ -67,6 +67,15 @@ def list_presets(config_dir: Path) -> list[str]:
 REFERENCE_VERSION = "2.5.0"
 
 
+def applied_presets(config_dir: Path, model: str, dxcom_version: str | None) -> list[Path]:
+    """이 모델 이름으로 적용되는 프리셋 파일 (모델 프리셋, DX-COM 버전 전용 프리셋 순)."""
+    found = [config_dir / "presets" / f"{model}.yaml"]
+    overlay = preset_overlay_path(config_dir, model, dxcom_version)
+    if overlay is not None:
+        found.append(overlay)
+    return [p for p in found if p.is_file()]
+
+
 def preset_overlay_path(config_dir: Path, model: str, dxcom_version: str | None) -> Path | None:
     """기준(2.5.0)이 아닌 DX-COM 버전용 프리셋: presets/<model>@dxcom<버전>.yaml (sweep 결과 저장 위치)."""
     if not dxcom_version or str(dxcom_version) == REFERENCE_VERSION:
