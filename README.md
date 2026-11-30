@@ -3,7 +3,7 @@
 ROCK 5B+ (RK3588) 실험용 커널 모듈입니다. **ALVIS를 실행하기 전에 직접 `insmod`** 해 두면, 모듈이 이름이 `alvis`인 프로그램이 실행되는 순간 찾아서 적용합니다. PID는 입력하지 않습니다.
 
 - CPU 4–7과 DMC의 **최소 주파수를 최대 주파수까지 올려 고정** (적재하는 순간부터)
-- 이름이 `alvis`인 프로그램과 그 스레드·자식 프로세스를 **CPU 4–7에서만 실행**되도록 제한 (실행되는 순간)
+- 이름이 `alvis`인 프로그램과 그 스레드, 자식 프로세스를 **CPU 4–7에서만 실행**되도록 제한 (실행되는 순간)
 
 ## 파일
 
@@ -33,7 +33,7 @@ RK3588은 칩마다 허용 최대 클럭이 다를 수 있습니다. 모듈은 �
 - `cpu_dmc_clocks.h`: `CPU4_KHZ`, `CPU6_KHZ` (DMC가 다르면 `DMC_KHZ`, `DMC_HZ`)
 - `config_by_name.sh`: `expected=(policy4 policy6 DMC_Hz)`
 
-이 버전은 커널의 `sched_process_exec` 트레이스포인트를 사용합니다. 있는지 먼저 확인하세요.
+이 버전은 커널의 `sched_process_exec` 트레이스포인트를 사용합니다. 확인이 필요합니다.
 
 ```bash
 ls /sys/kernel/tracing/events/sched/sched_process_exec   # 없으면 CONFIG_TRACEPOINTS 확인
